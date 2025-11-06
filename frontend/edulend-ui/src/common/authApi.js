@@ -7,7 +7,9 @@ import {
   transformLoginResponse,
 } from './transformers/authTransformer';
 
-const API_BASE_URL = 'https://localhost:5001/api/auth';
+// --- THIS IS THE FIX ---
+// Use the relative path. The http.js connector handles the base URL.
+const AUTH_PATH = '/auth';
 
 export const AuthAPI = {
   register: (payload) =>
@@ -15,7 +17,8 @@ export const AuthAPI = {
       try {
         const client = httpRequest();
         const reqData = transformRegisterRequest(payload);
-        const response = await client.post(`${API_BASE_URL}/register`, reqData, {
+        // The path will now be correct: "/auth/register"
+        const response = await client.post(`${AUTH_PATH}/register`, reqData, {
           withCredentials: true,
         });
         resolve(transformRegisterResponse(response.data));
@@ -30,7 +33,8 @@ export const AuthAPI = {
       try {
         const client = httpRequest();
         const reqData = transformLoginRequest(payload);
-        const response = await client.post(`${API_BASE_URL}/login`, reqData, {
+        // The path will now be correct: "/auth/login"
+        const response = await client.post(`${AUTH_PATH}/login`, reqData, {
           withCredentials: true,
         });
         resolve(transformLoginResponse(response.data));

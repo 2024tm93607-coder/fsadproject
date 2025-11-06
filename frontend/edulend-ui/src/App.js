@@ -1,73 +1,48 @@
-import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
+// src/App.js
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import SignupForm from "./components/SignupForm";
 import LoginForm from "./components/LoginForm";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Equipment from "./components/Equipment";
-const Signup = () => (
+import AppNavbar from "./components/AppNavbar";
+import AddEquipmentForm from "./components/AddEquipmentForm";
+import Sidebar from "./components/Sidebar"; // <-- IMPORT SIDEBAR
+import { useSelector } from 'react-redux';
 
-  <div
-    className="d-flex align-items-center justify-content-center vh-100 position-relative"
-    style={{
-      backgroundImage:
-        "url('https://images.unsplash.com/photo-1581090700227-1e37b190418e?auto=format&fit=crop&w=1740&q=80')", // ✅ background with lab/school vibe
-      backgroundSize: "cover",
-      backgroundPosition: "center",
-    }}
-  >
-    {/* Dark overlay */}
-    <div
-      className="position-absolute top-0 start-0 w-100 h-100"
-      style={{ backgroundColor: "rgba(0,0,0,0.55)" }}
-    ></div>
+// The "Logged Out" view (Signup/Login pages)
+const AuthLayout = () => (
+  <Routes>
+    <Route path="/signup" element={<SignupForm />} />
+    <Route path="/login" element={<LoginForm />} />
+    <Route path="*" element={<LoginForm />} /> {/* Default to login */}
+  </Routes>
+);
 
-    {/* Signup Card */}
-    <div
-      className="card shadow-lg text-center p-5 position-relative"
-      style={{
-        width: "430px",
-        borderRadius: "20px",
-        backgroundColor: "rgba(255,255,255,0.95)",
-        zIndex: 1,
-      }}
-    >
-      <h2 className="fw-bold mb-3 text-primary">
-        Manage & Borrow School Equipment Easily
-      </h2>
-
-      <p className="text-muted mb-4">
-        Streamline borrowing and returning of school resources like lab tools,
-        sports gear, and media kits — all in one place.
-      </p>
-
-      <Link
-        to="/signup"
-        className="btn btn-primary w-100 fw-semibold py-2 mb-3"
-      >
-        Create Your Account
-      </Link>
-
-      <p className="mb-0">
-        Already have an account?{" "}
-        <Link
-          to="/login"
-          className="text-decoration-none text-primary fw-semibold"
-        >
-          Login here
-        </Link>
-      </p>
+// The "Logged In" view with Sidebar and Topbar
+const MainLayout = () => (
+  <div className="app-wrapper">
+    <Sidebar />
+    <div className="content-wrapper">
+      <AppNavbar />
+      <div className="equipment-dashboard"> {/* Padding wrapper */}
+        <Routes>
+          <Route path="/equipment" element={<Equipment />} />
+          <Route path="/add-equipment" element={<AddEquipmentForm />} />
+          <Route path="*" element={<Equipment />} /> {/* Default to dashboard */}
+        </Routes>
+      </div>
     </div>
   </div>
 );
+
 export default function App() {
+  const { user } = useSelector((state) => state.auth);
+
   return (
     <Router>
-      <Routes>
-        <Route path="/signup" element={<SignupForm />} />
-        <Route path="/login" element={<LoginForm />} />
-        <Route path="*" element={<Signup />} />
-        <Route path="/equipment" element={<Equipment />} />
-      </Routes>
+      {/* Conditionally render layout based on auth state */}
+      {user ? <MainLayout /> : <AuthLayout />}
       <ToastContainer position="top-center" autoClose={3000} />
     </Router>
   );
